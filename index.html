@@ -23,7 +23,7 @@
    LAYOUT: eine Spalte am Handy, zwei ab 900px; feste Aktionsleiste unten für Scan + Eintrag */
 :root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#f7f7f8,#1d1e21);--ink:light-dark(#111214,#eceef1);--mute:light-dark(#5d6168,#9a9ea6);--line:light-dark(#cfd1d5,#2f3135);--acc:#ff4f00;--accInk:#fff;--track:light-dark(#d9dbdf,#26282c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -65,12 +65,21 @@ header h1{font-size:20px;font-weight:600;margin:0;flex:1}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
 .tools input{flex:1 1 180px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:16px}
 .day{font-size:13px;color:var(--mute);margin:14px 0 4px;display:flex;justify-content:space-between}
-.tx{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;min-height:56px}
+.tx{display:grid;grid-template-columns:36px minmax(0,1fr) auto 14px;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 2px;min-height:56px}
 .tx:hover{background:var(--track)}
 .dot{width:36px;height:36px;border-radius:8px;background:var(--c);display:grid;place-items:center;color:#fff;font:600 12px Geist,system-ui,sans-serif}
 .tx .t{overflow:hidden}.tx .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx .t small{color:var(--mute);font-size:13px}
 .tx em{font:500 16px 'Geist Mono',monospace;font-style:normal;white-space:nowrap}
+.tx em.in{color:light-dark(#1d7f45,#5fd28f)}
+.tx .chev{width:14px;height:14px;color:var(--mute)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--track);border-radius:999px;padding:4px;gap:4px}
+.seg button{height:42px;border:0;border-radius:999px;background:none;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.incrow{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:10px;font-size:15px;color:var(--mute)}
+.incrow b{font-weight:600;color:var(--ink);white-space:nowrap}.incrow b.pos{color:light-dark(#1d7f45,#5fd28f)}
+.linkbtn{border:1px solid var(--line);background:var(--card);border-radius:999px;height:40px;padding:0 14px;font-weight:500;font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin:-4px 0 4px}
 .empty{color:var(--mute);padding:20px 0;text-align:center}
 .dock{position:fixed;left:0;right:0;bottom:0;padding:12px max(4vw,16px) max(12px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 35%);display:flex;justify-content:center;gap:10px;z-index:5}
 .btn{white-space:nowrap;height:52px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;gap:8px}
@@ -127,6 +136,7 @@ body{padding-top:env(safe-area-inset-top)}
 
   <section class="hero">
     <div class="readout"><div class="total" id="total">0,00 €</div><div class="delta" id="delta"></div></div>
+    <div class="incrow" id="incRow"></div>
     <div style="position:relative"><div class="scale" id="scale" aria-label="Ausgaben nach Zahlungsmittel"></div><span id="ptr"></span></div>
     <div class="ticks" id="ticks"></div>
     <div class="legend" id="legend"></div>
@@ -140,6 +150,7 @@ body{padding-top:env(safe-area-inset-top)}
     <section class="panel">
       <h2>Buchungen <span id="cnt"></span></h2>
       <div class="tools"><input id="q" type="search" placeholder="Suchen: Händler, Notiz …" aria-label="Buchungen durchsuchen"></div>
+      <p class="hint">Zum Ändern oder Löschen einfach auf einen Eintrag tippen.</p>
       <div id="list"></div>
     </section>
   </div>
@@ -157,22 +168,23 @@ body{padding-top:env(safe-area-inset-top)}
 
 <div class="dock">
   <button class="btn pri" id="scanBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/></svg><span class="lg">Rechnung </span>scannen</button>
-  <button class="btn" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Manuell</button>
+  <button class="btn" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Neu</button>
   <input type="file" id="file" accept="image/*" capture="environment" hidden>
 </div>
 
 <div class="sheet" id="sheet">
   <form id="form" autocomplete="off">
     <h3><span id="ftitle">Neue Ausgabe</span><button type="button" id="close" aria-label="Schließen">×</button></h3>
+    <div class="seg" id="fType"><button type="button" data-t="out" aria-pressed="true">Ausgabe</button><button type="button" data-t="in" aria-pressed="false">Einnahme</button></div>
     <div class="status" id="status"><span id="stText"></span><div class="prog" id="prog" hidden><i id="progBar"></i></div></div>
     <img class="thumb" id="thumb" alt="Beleg" hidden>
     <label class="fld">Betrag in €<input class="amt" id="fAmt" inputmode="decimal" placeholder="0,00" required></label>
-    <label class="fld">Händler / Beschreibung<input id="fMer" placeholder="z. B. Billa, Tankstelle …"></label>
+    <label class="fld"><span id="lMer">Händler / Beschreibung</span><input id="fMer" placeholder="z. B. Billa, Tankstelle …"></label>
     <div class="two">
       <label class="fld">Datum<input id="fDate" type="date" required></label>
       <label class="fld">Kategorie<select id="fCat"></select></label>
     </div>
-    <div class="fld">Zahlungsmittel<div class="chips" id="fPay"></div></div>
+    <div class="fld"><span id="lPay">Zahlungsmittel</span><div class="chips" id="fPay"></div></div>
     <label class="fld">Notiz<textarea id="fNote" placeholder="optional"></textarea></label>
     <details id="raw" hidden><summary>Erkannter Text</summary><pre id="rawText"></pre></details>
     <div class="row"><button type="button" class="del" id="fDel" hidden>Löschen</button><span></span><button class="btn pri" type="submit">Speichern</button></div>
@@ -185,14 +197,15 @@ body{padding-top:env(safe-area-inset-top)}
 {
 const PAY=[{id:"bar",n:"Bar",c:"#ff4f00"},{id:"bankomat",n:"Bankomatkarte",c:"light-dark(#111214,#eceef1)"},{id:"kredit",n:"Kreditkarte",c:"#4b5bdb"},{id:"paypal",n:"PayPal",c:"#0b9ab8"},{id:"ueberweisung",n:"Überweisung",c:"#8d9199"},{id:"sonst",n:"Sonstiges",c:"#c39b1c"}];
 const CAT=[["lebensmittel","Lebensmittel"],["essen","Essen & Trinken"],["transport","Transport & Tanken"],["shopping","Shopping & Kleidung"],["freizeit","Freizeit & Ausgehen"],["wohnen","Wohnen & Haushalt"],["abos","Abos & Handy"],["gesundheit","Gesundheit & Drogerie"],["bildung","Schule & Bildung"],["sonst","Sonstiges"]];
-const catName=Object.fromEntries(CAT),payOf=Object.fromEntries(PAY.map(p=>[p.id,p]));
+const INCAT=[["gehalt","Gehalt & Lohn"],["taschengeld","Taschengeld"],["verkauf","Verkauf"],["geschenk","Geschenk"],["rueck","Rückzahlung"],["sonst_in","Sonstiges"]];
+const catName={...Object.fromEntries(CAT),...Object.fromEntries(INCAT)},payOf=Object.fromEntries(PAY.map(p=>[p.id,p]));
 const $=s=>document.getElementById(s);
 const eur=c=>(c/100).toLocaleString("de-AT",{style:"currency",currency:"EUR"});
 const esc=s=>String(s??"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 const pad=n=>String(n).padStart(2,"0");
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
 const mkey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1);
-let items=[],budget=0,cur=new Date(),payFilter=null,editing=null,formPay="bankomat",pendingThumb=null,lastDeleted=null;
+let formType="out",items=[],budget=0,cur=new Date(),payFilter=null,editing=null,formPay="bankomat",pendingThumb=null,lastDeleted=null;
 cur=new Date(cur.getFullYear(),cur.getMonth(),1);
 
 /* ---------- Speicher: IndexedDB auf dem Gerät ---------- */
@@ -216,7 +229,8 @@ async function saveItem(it){items=items.filter(x=>x.id!==it.id).concat(it);rende
 async function deleteItem(id){items=items.filter(x=>x.id!==id);render();try{await store.del(id)}catch{}}
 
 /* ---------- Ansicht ---------- */
-function monthItems(d){const k=mkey(d);return items.filter(i=>i.date&&i.date.startsWith(k))}
+function monthItems(d,all){const k=mkey(d);return items.filter(i=>i.date&&i.date.startsWith(k)&&(all||i.type!=="in"))}
+const isIn=i=>i.type==="in";
 let chartData={days:30,vals:[]};
 const svg=$("chart");
 function render(){
@@ -229,6 +243,8 @@ function render(){
   if(psum){const p=Math.round((sum-psum)/psum*100);dl+=` · <b>${p>0?"+":""}${p} %</b> ggü. Vormonat (${eur(psum)})`}
   if(budget){dl+=` · ${sum<=budget?"noch <b>"+eur(budget-sum)+"</b> im Budget":"<b>"+eur(sum-budget)+"</b> über Budget"}`}
   $("delta").innerHTML=dl;
+  const mi=monthItems(cur,true).filter(isIn),isum=mi.reduce((a,i)=>a+i.cents,0),bal=isum-sum;
+  $("incRow").innerHTML=(isum?`<span>Einnahmen <b class="pos">+${eur(isum)}</b></span><span>Saldo <b class="${bal>=0?"pos":""}">${bal<0?"−"+eur(-bal):"+"+eur(bal)}</b></span>`:"")+`<button class="linkbtn" id="incAdd">+ Einnahme eintragen</button>`;
   const byPay=PAY.map(p=>({...p,v:m.filter(i=>i.pay===p.id).reduce((a,i)=>a+i.cents,0)}));
   const max=Math.max(sum,budget,1);
   $("scale").innerHTML=byPay.filter(p=>p.v).map(p=>`<i style="flex:0 0 ${p.v/max*100}%;background:${p.c}" title="${p.n}: ${eur(p.v)}"></i>`).join("");
@@ -244,15 +260,16 @@ function render(){
   chartData={days,vals:Array.from({length:days},(_,i)=>fm.filter(x=>+x.date.slice(8)===i+1).reduce((a,x)=>a+x.cents,0))};
   draw();
   const q=$("q").value.trim().toLowerCase();
-  const lst=fm.filter(i=>!q||(i.merchant+" "+(i.note||"")+" "+catName[i.cat]).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
-  $("cnt").textContent=lst.length+" von "+m.length;
+  const all=monthItems(cur,true),fa=payFilter?all.filter(i=>i.pay===payFilter):all;
+  const lst=fa.filter(i=>!q||(i.merchant+" "+(i.note||"")+" "+catName[i.cat]).toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date)||(b.created||0)-(a.created||0));
+  $("cnt").textContent=lst.length+" von "+all.length;
   let html="",lastDay="";
   for(const i of lst){
-    if(i.date!==lastDay){lastDay=i.date;const ds=lst.filter(x=>x.date===i.date).reduce((a,x)=>a+x.cents,0);html+=`<div class="day"><span>${new Date(i.date+"T12:00").toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})}</span><span>${eur(ds)}</span></div>`}
+    if(i.date!==lastDay){lastDay=i.date;const dl_=lst.filter(x=>x.date===i.date),ds=dl_.reduce((a,x)=>a+(isIn(x)?x.cents:-x.cents),0);html+=`<div class="day"><span>${new Date(i.date+"T12:00").toLocaleDateString("de-AT",{weekday:"long",day:"numeric",month:"long"})}</span><span>${ds<0?"−"+eur(-ds):"+"+eur(ds)}</span></div>`}
     const p=payOf[i.pay]||PAY[5];
-    html+=`<button class="tx" data-id="${esc(i.id)}"><span class="dot" style="--c:${p.c}">${esc(p.n.slice(0,2))}</span><span class="t"><b>${esc(i.merchant||catName[i.cat])}</b><small>${esc(catName[i.cat]||"")} · ${esc(p.n)}${i.thumb?" · Beleg":""}</small></span><em>${eur(i.cents)}</em></button>`;
+    const inc_=isIn(i);html+=`<button class="tx" data-id="${esc(i.id)}" aria-label="Eintrag ändern"><span class="dot" style="--c:${inc_?"light-dark(#1d7f45,#2f9e5f)":p.c}">${inc_?"+":esc(p.n.slice(0,2))}</span><span class="t"><b>${esc(i.merchant||catName[i.cat])}</b><small>${inc_?"Einnahme · ":""}${esc(catName[i.cat]||"")} · ${esc(p.n)}${i.thumb?" · Beleg":""}</small></span><em class="${inc_?"in":""}">${inc_?"+":""}${eur(i.cents)}</em><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>`;
   }
-  $("list").innerHTML=html||`<p class="empty">${m.length?"Keine Treffer.":"Scanne deine erste Rechnung oder trage eine Ausgabe manuell ein."}</p>`;
+  $("list").innerHTML=html||`<p class="empty">${all.length?"Keine Treffer.":"Scanne deine erste Rechnung oder trage eine Ausgabe manuell ein."}</p>`;
 }
 function draw(){
   const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
@@ -267,15 +284,26 @@ function draw(){
 const ro=new ResizeObserver(draw);ro.observe(svg);
 
 /* ---------- Formular ---------- */
-$("fCat").innerHTML=CAT.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
+function setType(t,keepCat){formType=t;
+  $("fType").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));
+  const list=t==="in"?INCAT:CAT,old=$("fCat").value;
+  $("fCat").innerHTML=list.map(([id,n])=>`<option value="${id}">${n}</option>`).join("");
+  if(keepCat&&list.some(c=>c[0]===keepCat))$("fCat").value=keepCat;
+  $("lMer").textContent=t==="in"?"Von wem / Beschreibung":"Händler / Beschreibung";
+  $("fMer").placeholder=t==="in"?"z. B. Gehalt, Oma, Willhaben …":"z. B. Billa, Tankstelle …";
+  $("lPay").textContent=t==="in"?"Erhalten als":"Zahlungsmittel";
+  $("ftitle").textContent=(editing?"":"Neue ")+(t==="in"?"Einnahme":"Ausgabe")+(editing?" bearbeiten":"");
+}
+$("fType").addEventListener("click",e=>{const b=e.target.closest("button");if(b&&b.dataset.t!==formType){if(b.dataset.t==="in"&&formPay!=="bar")formPay="ueberweisung";paintPay();setType(b.dataset.t)}});
+setType("out");
 function paintPay(){$("fPay").innerHTML=PAY.map(p=>`<button type="button" data-p="${p.id}" style="--c:${p.c}" aria-pressed="${formPay===p.id}">${p.n}</button>`).join("")}
-function openForm(it){
+function openForm(it,type){
   editing=it||null;pendingThumb=it?.thumb||null;
-  $("ftitle").textContent=it?"Ausgabe bearbeiten":"Neue Ausgabe";
+  const t=it?(it.type==="in"?"in":"out"):(type||"out");
   $("fAmt").value=it?(it.cents/100).toFixed(2).replace(".",","):"";
   $("fMer").value=it?.merchant||"";$("fDate").value=it?.date||today();
-  $("fCat").value=it?.cat||"lebensmittel";$("fNote").value=it?.note||"";
-  formPay=it?.pay||formPay;paintPay();
+  setType(t,it?.cat||(t==="in"?"gehalt":"lebensmittel"));$("fNote").value=it?.note||"";
+  formPay=it?.pay||(t==="in"?"ueberweisung":formPay);paintPay();
   $("thumb").hidden=!pendingThumb;if(pendingThumb)$("thumb").src=pendingThumb;
   $("fDel").hidden=!it;$("status").className="status";$("raw").hidden=true;$("prog").hidden=true;
   $("sheet").classList.add("on");
@@ -288,12 +316,12 @@ $("form").addEventListener("submit",async e=>{
   e.preventDefault();
   const cents=Math.round(parseFloat($("fAmt").value.replace(/\s|€/g,"").replace(/\.(?=\d{3}\b)/g,"").replace(",","."))*100);
   if(!(cents>0)){status("Bitte einen gültigen Betrag eingeben.");return}
-  const it={id:editing?.id||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cents,merchant:$("fMer").value.trim().slice(0,80),date:$("fDate").value||today(),cat:$("fCat").value,pay:formPay,note:$("fNote").value.trim().slice(0,300),created:editing?.created||Date.now()};
+  const it={id:editing?.id||("e"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),cents,merchant:$("fMer").value.trim().slice(0,80),date:$("fDate").value||today(),cat:$("fCat").value,pay:formPay,type:formType,note:$("fNote").value.trim().slice(0,300),created:editing?.created||Date.now()};
   if(pendingThumb)it.thumb=pendingThumb;
   const d=new Date(it.date+"T12:00");cur=new Date(d.getFullYear(),d.getMonth(),1);
   closeForm();await saveItem(it);
 });
-$("fDel").onclick=async()=>{const it=editing;closeForm();lastDeleted=it;await deleteItem(it.id);toast("„"+(it.merchant||"Ausgabe")+"“ gelöscht",true)};
+$("fDel").onclick=async()=>{const it=editing;closeForm();lastDeleted=it;await deleteItem(it.id);toast("„"+(it.merchant||(it.type==="in"?"Einnahme":"Ausgabe"))+"“ gelöscht",true)};
 $("undo").onclick=async()=>{if(lastDeleted){const it=lastDeleted;lastDeleted=null;await saveItem(it)}$("toast").classList.remove("on")};
 let tt;function toast(m,undo){$("toastMsg").textContent=m;$("undo").hidden=!undo;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),6000)}
 function status(m){$("stText").textContent=m;$("status").className="status on"}
@@ -338,10 +366,10 @@ async function deliver(filename,data,type){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 }
 function csv(list){
-  const rows=[["Datum","Händler","Kategorie","Zahlungsmittel","Betrag (EUR)","Notiz"],...list.sort((a,b)=>a.date.localeCompare(b.date)).map(i=>[i.date.split("-").reverse().join("."),i.merchant,catName[i.cat],payOf[i.pay]?.n,(i.cents/100).toFixed(2).replace(".",","),i.note||""])];
+  const rows=[["Datum","Art","Händler / Von wem","Kategorie","Zahlungsmittel","Betrag (EUR)","Notiz"],...list.sort((a,b)=>a.date.localeCompare(b.date)).map(i=>[i.date.split("-").reverse().join("."),i.type==="in"?"Einnahme":"Ausgabe",i.merchant,catName[i.cat],payOf[i.pay]?.n,(i.cents/100).toFixed(2).replace(".",","),i.note||""])];
   return "﻿"+rows.map(r=>r.map(c=>'"'+String(c??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
 }
-$("csvM").onclick=()=>{const m=monthItems(cur);if(!m.length)return toast("Keine Buchungen in diesem Monat.");deliver("ausgaben-"+mkey(cur)+".csv",csv(m),"text/csv")};
+$("csvM").onclick=()=>{const m=monthItems(cur,true);if(!m.length)return toast("Keine Buchungen in diesem Monat.");deliver("ausgaben-"+mkey(cur)+".csv",csv(m),"text/csv")};
 $("csvA").onclick=()=>{if(!items.length)return toast("Noch keine Buchungen.");deliver("ausgaben-alle-"+today()+".csv",csv([...items]),"text/csv")};
 $("bkSave").onclick=()=>deliver("ausgaben-backup-"+today()+".json",JSON.stringify({app:"ausgaben",v:1,budget,items}),"application/json");
 $("bkLoad").onclick=()=>{$("bkFile").value="";$("bkFile").click()};
@@ -356,6 +384,7 @@ $("bkFile").addEventListener("change",async()=>{
 
 /* ---------- Sonstiges ---------- */
 $("addBtn").onclick=()=>openForm(null);
+$("incRow").addEventListener("click",e=>{if(e.target.closest("#incAdd"))openForm(null,"in")});
 $("prev").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()-1,1);render()};
 $("next").onclick=()=>{cur=new Date(cur.getFullYear(),cur.getMonth()+1,1);render()};
 $("legend").addEventListener("click",e=>{const b=e.target.closest(".leg");if(b){payFilter=payFilter===b.dataset.pay?null:b.dataset.pay;render()}});
