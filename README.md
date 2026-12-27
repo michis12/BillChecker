@@ -10,3 +10,8 @@ Ausgaben-App fürs Handy mit Rechnungsscan.
 - Als App installierbar (PWA), funktioniert offline
 
 Gehostet über GitHub Pages.
+
+## Avocounto (Unterordner `avocounto/`)
+
+Kindergeld-Ausgaben-App – eigene Daten (IndexedDB `avocounto`), eigener Offline-Cache, eigenes Icon. Beeinflusst BillChecker nicht.
+Link: https://michis12.github.io/BillChecker/avocounto/
