@@ -189,14 +189,14 @@ h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;ali
 </div>
 
 <div class="sheet" id="sheet">
-  <form id="form" autocomplete="off">
+  <form id="form" autocomplete="off" novalidate>
     <h3><span id="ftitle">Neue Ausgabe</span><button type="button" class="x" aria-label="Schließen">×</button></h3>
     <div class="seg" id="fType"><button type="button" data-t="out" aria-pressed="true">Ausgabe</button><button type="button" data-t="in" aria-pressed="false">Einnahme</button></div>
     <div class="status" id="status"><span id="stText"></span><div class="prog" id="prog" hidden><i id="progBar"></i></div></div>
     <img class="thumb" id="thumb" alt="Beleg" hidden>
-    <label class="fld"><span id="lWhat">Was war das?</span><input id="fWhat" required></label>
-    <label class="fld"><span id="lAmt">Wie viel hat es gekostet? (€)</span><input class="amt" id="fAmt" inputmode="decimal" placeholder="0,00" required></label>
-    <label class="fld">Datum<input id="fDate" type="date" required></label>
+    <label class="fld"><span id="lWhat">Was war das?</span><input id="fWhat"></label>
+    <label class="fld"><span id="lAmt">Wie viel hat es gekostet? (€)</span><input class="amt" id="fAmt" inputmode="decimal" placeholder="0,00"></label>
+    <label class="fld">Datum<input id="fDate" type="date"></label>
     <div class="fld"><span><span id="lCat">Wofür</span> <small>· mehrere möglich</small></span><div class="chips" id="fCats"></div></div>
     <label class="fld" id="fOtherWrap" hidden>Was genau bei „Sonstiges“?<input id="fOther" maxlength="60" placeholder="z. B. Friseur, Geschenk für Freundin …"></label>
     <div class="fld" id="fSplitWrap" hidden><span>Aufteilung (€)</span><div class="split" id="fSplit"></div><p class="hint" id="fSplitHint"></p></div>
@@ -210,8 +210,9 @@ h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;ali
 </div>
 
 <div class="sheet" id="incSheet">
-  <form id="incForm">
+  <form id="incForm" novalidate>
     <h3><span id="incTitle">Kindergeld</span><button type="button" class="x" aria-label="Schließen">×</button></h3>
+    <div class="status" id="incStatus"></div>
     <label class="fld"><span id="incLabel">Erhalten in diesem Monat (€)</span><input class="amt" id="incAmt" inputmode="decimal" placeholder="0,00"></label>
     <label style="display:flex;align-items:center;gap:10px;font-size:15px"><input type="checkbox" id="incDefault" style="width:22px;height:22px;flex:none;accent-color:var(--avo)"> Ab jetzt jeden Monat diesen Betrag verwenden</label>
     <p class="hint" id="incHint"></p>
@@ -220,14 +221,15 @@ h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;ali
 </div>
 
 <div class="sheet" id="autoSheet">
-  <form id="autoForm" autocomplete="off">
+  <form id="autoForm" autocomplete="off" novalidate>
     <h3><span id="aTitle">Neue Automation</span><button type="button" class="x" aria-label="Schließen">×</button></h3>
+    <div class="status" id="aStatus"></div>
     <div class="seg" id="aType"><button type="button" data-t="out" aria-pressed="true">Ausgabe</button><button type="button" data-t="in" aria-pressed="false">Einnahme</button></div>
-    <label class="fld">Was?<input id="aWhat" placeholder="z. B. Taschengeld" required></label>
-    <label class="fld">Betrag pro Monat (€)<input class="amt" id="aAmt" inputmode="decimal" placeholder="0,00" required></label>
+    <label class="fld">Was?<input id="aWhat" placeholder="z. B. Taschengeld"></label>
+    <label class="fld">Betrag pro Monat (€)<input class="amt" id="aAmt" inputmode="decimal" placeholder="0,00"></label>
     <div class="two">
       <label class="fld">Am Tag im Monat<select id="aDay"></select></label>
-      <label class="fld">Ab Monat<input id="aFrom" type="month" required></label>
+      <label class="fld">Ab Monat<input id="aFrom" type="month"></label>
     </div>
     <label class="fld"><span id="aLCat">Wofür</span><select id="aCat"></select></label>
     <label class="fld" id="aOtherWrap" hidden>Was genau bei „Sonstiges“?<input id="aOther" maxlength="60" placeholder="z. B. Musikschule"></label>
@@ -434,20 +436,25 @@ function openInc(first){
   const k=mkey(cur),b=bk();$("incAmt").value=fmtIn(income(k)||b.def);
   $("incTitle").textContent=B().inc;$("incHint").textContent=B().hint;
   $("incLabel").textContent=(mode==="kids"?"Erhalten im ":"Einkommen im ")+cur.toLocaleDateString("de-AT",{month:"long",year:"numeric"})+" (€)";
-  $("incDefault").checked=!!first||!b.def;open("incSheet");
+  $("incDefault").checked=!!first||!b.def;say("incStatus","");open("incSheet");
 }
 $("incBtn").onclick=()=>openInc(false);
 $("incForm").addEventListener("submit",e=>{e.preventDefault();
-  const v=toCents($("incAmt").value)||0,k=mkey(cur),b=bk();
+  const raw=$("incAmt").value.trim(),v=raw?toCents(raw):0,k=mkey(cur),b=bk();
+  if(!(v>=0)){say("incStatus","Bitte nur eine Zahl eingeben, z. B. 250 oder 250,50.");return}
+  say("incStatus","");
   if($("incDefault").checked){b.def=v;if(!b.since||k<b.since)b.since=k;for(const key of Object.keys(b.inc))if(key>=k)delete b.inc[key]}
   else b.inc[k]=v;
-  close("incSheet");saveMeta();
+  close("incSheet");saveMeta();toast(B().inc+" gespeichert: "+eur(v));
 });
 
 /* Einstellungen */
 $("setBtn").onclick=()=>{$("sDefK").value=fmtIn(meta.books.kids.def);$("sDefM").value=fmtIn(meta.books.me.def);$("sKids").value=(meta.kids||[]).join(", ");open("setSheet")};
 $("sSave").onclick=()=>{
-  for(const [id,book] of [["sDefK","kids"],["sDefM","me"]]){const raw=$(id).value.trim(),v=raw?toCents(raw):0;if(v>=0){const b=meta.books[book];b.def=v;if(v&&!b.since)b.since=mkey(new Date())}}
+  const nowK=mkey(new Date());
+  for(const [id,book] of [["sDefK","kids"],["sDefM","me"]]){const raw=$(id).value.trim(),v=raw?toCents(raw):0;if(!(v>=0)){toast("Bitte bei "+BOOK[book].inc+" nur eine Zahl eingeben.");return}
+    const b=meta.books[book];if(v===b.def)continue;b.def=v;b.asked=true;if(v&&(!b.since||b.since>nowK))b.since=nowK;
+    for(const key of Object.keys(b.inc))if(key>=nowK)delete b.inc[key]}
   meta.kids=$("sKids").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,8);
   close("setSheet");saveMeta();toast("Gespeichert.")};
 
@@ -516,7 +523,7 @@ $("fPay").addEventListener("click",e=>{const x=e.target.closest("button");if(x){
 $("form").addEventListener("submit",async e=>{
   e.preventDefault();
   const cents=toCents($("fAmt").value);
-  if(!(cents>0)){status("Bitte einen gültigen Betrag eingeben.");return}
+  if(!(cents>0)){status("Bitte einen Betrag eingeben, z. B. 12 oder 12,50.");return}
   const book=editing?.book||mode;
   const it={id:editing?.id||("k"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),book,type:formType,what:$("fWhat").value.trim().slice(0,80)||(formType==="in"?"Einnahme":"Ausgabe"),cents,date:$("fDate").value||today(),cat:formCats[0],note:$("fNote").value.trim().slice(0,300),created:editing?.created||Date.now()};
   if(book==="kids")it.kid=formKid||"";else it.pay=formPay;
@@ -529,7 +536,8 @@ $("form").addEventListener("submit",async e=>{
 $("fDel").onclick=async()=>{const it=editing;close("sheet");editing=null;lastDeleted=it;await deleteItem(it.id);toast("„"+it.what+"“ gelöscht",true)};
 $("undo").onclick=async()=>{if(lastDeleted){const it=lastDeleted;lastDeleted=null;await saveItem(it)}$("toast").classList.remove("on")};
 let tt;function toast(msg,undo){$("toastMsg").textContent=msg;$("undo").hidden=!undo;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),5000)}
-function status(msg){$("stText").textContent=msg;$("status").className="status on"}
+function status(msg){$("stText").textContent=msg;$("status").className="status on";$("form").scrollTop=0}
+function say(id,msg){const el=$(id);el.textContent=msg;el.className=msg?"status on":"status";el.closest("form").scrollTop=0}
 
 /* ---------- Rechnungsscan (wie BillChecker) ---------- */
 let scanToken=0,scanIntoOpen=false;
@@ -618,7 +626,7 @@ function openAuto(a){
   $("aWhat").value=a?.what||(mode==="kids"?"Taschengeld":"");$("aAmt").value=a?fmtIn(a.cents):"";
   $("aDay").value=String(a?.day||1);$("aFrom").value=a?.from||mkey(new Date());$("aOn").checked=a?a.on:true;
   $("aFrom").disabled=!!a;$("aDel").hidden=!a;$("aOther").value=a?.other||"";
-  aSetType(a?.type||"out",a?.cat||(mode==="kids"?"taschengeld":""));aChips();aHint();open("autoSheet");
+  aSetType(a?.type||"out",a?.cat||(mode==="kids"?"taschengeld":""));aChips();aHint();say("aStatus","");open("autoSheet");
 }
 $("autoAdd").onclick=()=>openAuto(null);
 $("autos").addEventListener("click",e=>{const x=e.target.closest(".auto");if(x)openAuto((bk().auto||[]).find(a=>a.id===x.dataset.a))});
@@ -627,8 +635,9 @@ $("aKid").addEventListener("click",e=>{const x=e.target.closest("button");if(x){
 $("aPay").addEventListener("click",e=>{const x=e.target.closest("button");if(x){aPay=x.dataset.p;aChips()}});
 $("aDay").addEventListener("change",aHint);$("aFrom").addEventListener("change",aHint);
 $("autoForm").addEventListener("submit",async e=>{e.preventDefault();
-  const cents=toCents($("aAmt").value);if(!(cents>0)){toast("Bitte einen gültigen Betrag eingeben.");return}
-  const from=$("aFrom").value;if(!/^\d{4}-\d{2}$/.test(from)){toast("Bitte „Ab Monat“ auswählen.");return}
+  const cents=toCents($("aAmt").value);if(!(cents>0)){say("aStatus","Bitte einen Betrag eingeben, z. B. 20 oder 20,50.");return}
+  const from=aEdit?aEdit.from:$("aFrom").value;if(!/^\d{4}-\d{2}$/.test(from)){say("aStatus","Bitte „Ab Monat“ auswählen.");return}
+  say("aStatus","");
   const b=bk();b.auto=b.auto||[];
   const a=aEdit||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),done:{},from};
   Object.assign(a,{type:aType,what:$("aWhat").value.trim().slice(0,60)||"Automation",cents,day:+$("aDay").value,cat:$("aCat").value,on:$("aOn").checked,other:isOther($("aCat").value)?$("aOther").value.trim().slice(0,60):""});
