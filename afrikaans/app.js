@@ -30,6 +30,8 @@ const gem = `<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 
 const heart = on => `<svg class="fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21Q2 14 2 8a5.200 5.200 0 0 1 10-2 5.200 5.200 0 0 1 10 2q0 6-10 13z" fill="${on ? "#f0355c" : "var(--line)"}"/></svg>`;
 const blobs = new Map(), aud = new Audio(); aud.preservesPitch = true;
 const clip = f => { if (!blobs.has(f)) blobs.set(f, fetch("audio/" + f + ".mp3").then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => URL.createObjectURL(new Blob([b], { type: "audio/mpeg" }))).catch(e => { blobs.delete(f); throw e; })); return blobs.get(f); };
+// iPhone: erstes Tippen schaltet den Ton für spätere automatische Wiedergabe frei
+document.addEventListener("click", () => { aud.src = "data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=="; aud.play().catch(() => { }); V.actx(); }, { once: true, capture: true });
 let playNo = 0;
 const say = async (f, slow) => { const n = ++playNo; try { const u = await clip(f); if (n !== playNo) return; aud.pause(); aud.src = u; aud.playbackRate = slow ? .65 : 1; await aud.play(); } catch (e) { if (e?.name !== "NotAllowedError" && e?.name !== "AbortError" && n === playNo) toast("Diese Aufnahme ist offline noch nicht geladen."); } };
 const hush = () => { playNo++; aud.pause(); };

@@ -1,5 +1,5 @@
 /* Offline-Cache nur für Stokkie (räumt nur eigene Caches auf). Aufnahmen liegen getrennt und bleiben bei Updates erhalten. */
-const V = "stokkie-v1", A = "stokkie-audio-v1";
+const V = "stokkie-v2", A = "stokkie-audio-v1";
 const SHELL = ["./", "index.html", "style.css", "app.js", "engine.js", "meerkat.js", "speech.js", "social.js", "vendor/lib.js", "vendor/rubik.woff2", "kurs.json", "scene.svg", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png", "favicon-32.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("stokkie-") && k !== V && k !== A).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
