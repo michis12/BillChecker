@@ -15,3 +15,17 @@ Gehostet über GitHub Pages.
 
 Kindergeld-Ausgaben-App – eigene Daten (IndexedDB `avocounto`), eigener Offline-Cache, eigenes Icon. Beeinflusst BillChecker nicht.
 Link: https://michis12.github.io/BillChecker/avocounto/
+
+## Stokkie (Unterordner `afrikaans/`)
+
+Afrikaans-Sprachlern-App mit Erdmännchen Stokkie. Eigene Daten (`localStorage` `stokkie-v1`), eigener Offline-Cache, eigenes Icon. Beeinflusst die anderen Apps nicht.
+Link: https://michis12.github.io/BillChecker/afrikaans/
+
+- `kurs.json`: 6 Abschnitte, 48 Einheiten, 579 Wörter, 432 Sätze, 24 Geschichten
+- `engine.js`: Lernpfad, Wiederholung nach Halbwertszeit, Übungen, Antwortprüfung
+- `speech.js`: Aussprache-Prüfung am Gerät (MFCC + Dynamic Time Warping), keine KI, kein Server
+- `social.js`: Freunde per Link/QR/Code, freiwilliger Abgleich über offene Nostr-Relays
+- `meerkat.js`: Maskottchen als SVG mit Gefühlen und Outfits
+- `audio/`: vorab erzeugte Aufnahmen
+
+Stimme: Mimic 3 `af_ZA/google-nwu_low` (Mycroft AI), trainiert mit Afrikaans-Daten von Google und der North-West University (CC BY-SA 4.0). Bibliotheken in `vendor/`: noble-curves, noble-hashes, qrcode-generator (MIT), Schrift Rubik (OFL).

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Afrikaans lernen mit Stokkie, dem Erdmännchen">
+<meta name="theme-color" content="#fff8f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1d1220" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stokkie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Stokkie – Afrikaans lernen</title>
+</head>
+<body>
+<div id="app"><main id="main"><p class="wrap mute">Stokkie wacht gerade auf …</p></main>
+<nav role="tablist" aria-label="Bereiche">
+<button role="tab" data-tab="learn" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Lernen</button>
+<button role="tab" data-tab="train"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6.500 6.500v11M17.500 6.500v11M21 9v6M6.500 12h11"/></svg>Üben<i id="dot" hidden></i></button>
+<button role="tab" data-tab="friends"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20q0-6 6.500-6t6.500 6zM16 11a3 3 0 1 0-1-5.800M17 14q4.500.500 4.500 6"/></svg>Freunde</button>
+<button role="tab" data-tab="me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21q0-7 8-7t8 7z"/></svg>Profil</button>
+</nav></div>
+<div id="play" hidden>
+<div class="ptop"><button data-act="quit" class="icb" aria-label="Lektion beenden"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><span class="bar"><i id="prog"></i></span><span id="lh"></span></div>
+<div id="ex"></div>
+<footer id="foot"><div id="fb" aria-live="polite"></div><button class="btn" id="next">Weiter</button></footer>
+</div>
+<div id="sheet" hidden></div><div id="toast" role="status" hidden></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

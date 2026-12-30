@@ -7,7 +7,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin === location.origin && url.pathname.includes("/avocounto/")) return; // gehört der Avocounto-App
+  if (url.origin === location.origin && /\/(avocounto|afrikaans)\//.test(url.pathname)) return; // eigene Apps mit eigenem Cache
   if (url.origin === location.origin) {
     // App-Dateien: erst Netz (Updates), sonst Cache (offline)
     e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(V).then(ca => ca.put(req, c)); return r; }).catch(() => caches.match(req, { ignoreSearch: true })));
