@@ -63,7 +63,7 @@ h2{font-size:16px;margin:0 0 12px;display:flex;justify-content:space-between;ali
 .year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:8px}
 .year div{display:flex;gap:2px;align-items:end;height:100%;position:relative}
 .year i{flex:1;border-radius:3px 3px 0 0;min-height:2px}.year i.r{background:var(--avoSoft)}.year i.s{background:var(--lav)}
-.year div.cur i.r{background:var(--avo)}
+.year div.cur i.r{background:var(--avo)}.year div.fut{opacity:.45}
 .ylab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;font-size:11px;color:var(--mute);text-align:center;margin-top:4px}
 .ysum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);margin-top:12px}.ysum b{color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
@@ -356,7 +356,7 @@ async function deleteItem(id){items=items.filter(x=>x.id!==id);render();try{awai
 
 /* ---------- Rechnen (immer im aktuellen Bereich) ---------- */
 const isIn=i=>i.type==="in";
-const income=(k,book=mode)=>{const b=meta.books[book];return b.inc[k]!=null?b.inc[k]:(b.since&&k>=b.since&&k<=mkey(new Date())?b.def:0)};
+const income=(k,book=mode)=>{const b=meta.books[book];return b.inc[k]!=null?b.inc[k]:(b.since&&k>=b.since?b.def:0)};
 const monthAll=(k,book=mode)=>items.filter(i=>i.book===book&&i.date&&i.date.startsWith(k));
 const monthOut=k=>monthAll(k).filter(i=>!isIn(i));
 const extra=k=>sum(monthAll(k).filter(isIn));
@@ -414,9 +414,9 @@ function render(){
   const y=cur.getFullYear(),ms=Array.from({length:12},(_,i)=>y+"-"+pad(i+1));
   const yr=ms.map(x=>({k:x,r:income(x)+extra(x),s:sum(monthOut(x))})),ymx=Math.max(...yr.map(v=>Math.max(v.r,v.s)),1);
   $("ylabel").textContent=y;
-  $("year").innerHTML=yr.map(v=>`<div class="${v.k===k?"cur":""}" title="${v.k}: erhalten ${eur(v.r)}, ausgegeben ${eur(v.s)}"><i class="r" style="height:${v.r/ymx*100}%"></i><i class="s" style="height:${v.s/ymx*100}%"></i></div>`).join("");
+  $("year").innerHTML=yr.map(v=>`<div class="${v.k===k?"cur":""}${v.k>mkey(new Date())?" fut":""}" title="${v.k}: erhalten ${eur(v.r)}, ausgegeben ${eur(v.s)}"><i class="r" style="height:${v.r/ymx*100}%"></i><i class="s" style="height:${v.s/ymx*100}%"></i></div>`).join("");
   $("ylab").innerHTML="JFMAMJJASOND".split("").map(c=>`<span>${c}</span>`).join("");
-  const R=yr.reduce((a,v)=>a+v.r,0),S=yr.reduce((a,v)=>a+v.s,0);
+  const nowK=mkey(new Date()),R=yr.reduce((a,v)=>a+(v.k<=nowK?v.r:0),0),S=yr.reduce((a,v)=>a+v.s,0);
   const autos=bk().auto||[];
   $("autoSub").textContent=autos.length?autos.filter(a=>a.on).length+" aktiv":"";
   $("autos").innerHTML=autos.length?autos.map(a=>{const n_=a.type==="in",who=mode==="kids"?(a.kid||""):(payOf[a.pay]?.n||"");
@@ -453,8 +453,10 @@ $("setBtn").onclick=()=>{$("sDefK").value=fmtIn(meta.books.kids.def);$("sDefM").
 $("sSave").onclick=()=>{
   const nowK=mkey(new Date());
   for(const [id,book] of [["sDefK","kids"],["sDefM","me"]]){const raw=$(id).value.trim(),v=raw?toCents(raw):0;if(!(v>=0)){toast("Bitte bei "+BOOK[book].inc+" nur eine Zahl eingeben.");return}
-    const b=meta.books[book];if(v===b.def)continue;b.def=v;b.asked=true;if(v&&(!b.since||b.since>nowK))b.since=nowK;
-    for(const key of Object.keys(b.inc))if(key>=nowK)delete b.inc[key]}
+    const b=meta.books[book];
+    if(v!==b.def){for(const key of Object.keys(b.inc))if(key>=nowK)delete b.inc[key]}
+    else if(raw&&b.inc[nowK]!=null&&b.inc[nowK]!==v)delete b.inc[nowK];
+    b.def=v;if(raw)b.asked=true;if(v&&(!b.since||b.since>nowK))b.since=nowK}
   meta.kids=$("sKids").value.split(",").map(s=>s.trim()).filter(Boolean).slice(0,8);
   close("setSheet");saveMeta();toast("Gespeichert.")};
 
